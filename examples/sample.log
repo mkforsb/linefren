@@ -1,0 +1,19 @@
+2024-05-01T12:00:00.123Z INFO  [main] starting server version="1.4.2" pid=4242
+{"ts":"2024-05-01T12:00:01Z","level":"info","msg":"listening","addr":"0.0.0.0:8080","tls":true}
+ts=2024-05-01T12:00:02Z level=warn msg="config value deprecated" key=cache.size replacement=cache.max_bytes
+10.0.0.7 - alice [01/May/2024:12:00:03 +0000] "GET /api/users/42 HTTP/1.1" 200 512 "https://example.com/" "curl/8.5.0"
+10.0.0.9 - - [01/May/2024:12:00:04 +0000] "POST /api/login HTTP/1.1" 401 87 "-" "Mozilla/5.0"
+May  1 12:00:05 web01 sshd[1337]: Accepted publickey for deploy from 192.168.1.20 port 51234 ssh2
+
+{"ts":"2024-05-01T12:00:06Z","level":"error","msg":"query failed","err":"connection refused","db":{"host":"db-1","port":5432},"retry_in_ms":250}
+2024-05-01 12:00:07,481 ERROR [worker-3] Unhandled exception in job 7f3c2a9e-1b4d-4c8e-9f2a-6d5e4c3b2a10
+Traceback (most recent call last):
+  File "/srv/app/jobs.py", line 88, in run
+    result = handler(payload)
+ValueError: invalid literal for int() with base 10: 'abc'
+thread 'tokio-runtime-worker' panicked at src/handlers/upload.rs:57:14:
+called `Option::unwrap()` on a `None` value
+[Wed May 01 12:00:08.123 2024] [proxy:error] [pid 2048:tid 140] [client 10.0.0.12:60000] AH00957: backend connect failed
+I0501 12:00:09.000123       1 controller.go:114] Reconciling deployment "web" in namespace "prod"
+E0501 12:00:10.555555       1 controller.go:201] Failed to sync pod web-5d9f: context deadline exceeded
+2024-05-01T12:00:11.000Z DEBUG cache hit ratio=0.93 size=10.4MB took=1.2ms
