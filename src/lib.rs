@@ -3,6 +3,7 @@
 pub mod app;
 pub mod highlight;
 pub mod pipeline;
+pub mod render;
 pub mod source;
 pub mod style;
 pub mod text;
