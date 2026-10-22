@@ -1,0 +1,6 @@
+[alias]
+# Coverage over unit, integration and end-to-end (PTY) tests, including the
+# binary spawned by those tests. Needs cargo-llvm-cov:
+#   cargo install cargo-llvm-cov && rustup component add llvm-tools-preview
+cov = "llvm-cov --all-targets --fail-under-lines 95"
+cov-html = "llvm-cov --all-targets --html --open"
