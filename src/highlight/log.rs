@@ -51,7 +51,7 @@ re!(HEX, r"\b0x[0-9a-fA-F]+\b|\b[0-9a-f]{12,}\b");
 re!(PATH, r"(?:^|[\s(=\[])((?:\.{0,2}/)?(?:[\w.-]+/)+[\w.-]+)");
 re!(
     NUMBER,
-    r"\b\d+(?:\.\d+)?(?:(?:ns|us|µs|ms|s|m|h|d|KiB|MiB|GiB|KB|MB|GB|kB|B)\b|%)?"
+    r"\b\d+(?:\.\d+)?(?:(?:ns|us|µs|ms|s|m|h|d|KiB|MiB|GiB|KB|MB|GB|kB|B)\b|%|\b)"
 );
 re!(
     LITERAL,
@@ -122,6 +122,14 @@ mod tests {
         assert_eq!(
             hl(&Log, "2024/01/02 03:04:05 [notice]"),
             "[2024/01/02 03:04:05|timestamp] [[notice|info]]"
+        );
+    }
+
+    #[test]
+    fn numbers_need_word_boundaries() {
+        assert_eq!(
+            hl(&Log, "pod web-5d9f took 3d and 2.5s, v2 x9"),
+            "pod web-5d9f took [3d|number] and [2.5s|number], v2 x9"
         );
     }
 
