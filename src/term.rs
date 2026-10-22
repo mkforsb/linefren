@@ -116,6 +116,8 @@ impl<W: Write> Painter<W> {
 /// The real terminal, in raw mode for as long as this value lives.
 pub struct CrosstermTerminal {
     painter: Painter<io::Stdout>,
+    /// The size the last frame was drawn at.
+    drawn_at: Option<(usize, usize)>,
 }
 
 impl CrosstermTerminal {
@@ -125,7 +127,17 @@ impl CrosstermTerminal {
         stdout.write_all(HIDE_CURSOR.as_bytes())?;
         Ok(CrosstermTerminal {
             painter: Painter::new(stdout),
+            drawn_at: None,
         })
+    }
+
+    /// Forces a full repaint if the terminal was resized since the last
+    /// frame, because it may have rewrapped what was on screen.
+    fn check_size(&mut self) {
+        let size = self.size();
+        if self.drawn_at.replace(size) != Some(size) {
+            self.painter.invalidate();
+        }
     }
 }
 
@@ -137,6 +149,7 @@ impl Terminal for CrosstermTerminal {
     }
 
     fn draw(&mut self, frame: &[String]) -> io::Result<()> {
+        self.check_size();
         self.painter.paint(frame)
     }
 
@@ -149,6 +162,7 @@ impl Terminal for CrosstermTerminal {
     }
 
     fn finish(&mut self, frame: &[String]) -> io::Result<()> {
+        self.check_size();
         self.painter.finish(frame)
     }
 }
