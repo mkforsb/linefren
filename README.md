@@ -1,4 +1,5 @@
 # linefren
+[demo.webm](https://github.com/user-attachments/assets/39c80d41-6209-4672-91d3-c61dfc70b120)
 
 A friend for reading unfriendly backtraces and logs, line by line.
 
