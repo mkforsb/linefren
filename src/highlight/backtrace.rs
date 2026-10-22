@@ -85,7 +85,7 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
 
 static DETECT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r#"(?m)Traceback \(most recent call last\)|panicked at|^stack backtrace:|^\s+at [\w.$<>/]+\(.*\)$|^\s*File ".*", line \d+|^goroutine \d+ \[|^Exception in thread|^Caused by: |^\s*\d+: +\w+::"#,
+        r#"(?m)Traceback \(most recent call last\)|panicked at|^stack backtrace:|^\s+at [\w.$<>/]+\(.*\)$|^\s*File ".*", line \d+|^goroutine \d+ \[|^Exception in thread|^Caused by: |^\s*\d+: +\w+::|^(?:[\w$]+\.)*[A-Z]\w*(?:Error|Exception)(?::|$)"#,
     )
     .expect("valid regex")
 });
@@ -140,10 +140,13 @@ mod tests {
             "goroutine 1 [running]:",
             "Caused by: java.io.IOException: x",
             "   3: std::rt::lang_start",
+            "ValueError: invalid literal",
+            "java.lang.NullPointerException",
         ] {
             assert!(Backtrace.detect(s), "{s}");
         }
         assert!(!Backtrace.detect("hello"));
+        assert!(!Backtrace.detect("Error: not a class name"));
     }
 
     #[test]
