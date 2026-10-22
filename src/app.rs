@@ -136,6 +136,8 @@ impl App {
         }
         if self.follow {
             self.cursor = self.last_page(view);
+            // Once the input has ended there is nothing left to follow.
+            self.follow = !view.is_complete();
         }
         self.cursor = self.cursor.min(self.last_page(view));
     }
@@ -684,6 +686,10 @@ pub(crate) mod tests {
         assert!(a.follow);
         a.handle_key(key(KeyCode::End), &view, NAMES);
         assert!(a.follow);
+        view = VecView::numbered(9);
+        a.tick(&view);
+        assert!(!a.follow, "nothing to follow once the input has ended");
+        assert_eq!(a.cursor, 8);
     }
 
     #[test]
