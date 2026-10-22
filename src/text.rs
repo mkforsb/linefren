@@ -264,7 +264,11 @@ pub fn wrap(line: &[Segment], width: usize) -> Vec<StyledLine> {
 /// line continues past the cut, the last column becomes a `›` marker.
 pub fn cut(line: &[Segment], offset: usize, width: usize) -> StyledLine {
     let overflows = line_width(line) > offset + width;
-    let room = if overflows { width.saturating_sub(1) } else { width };
+    let room = if overflows {
+        width.saturating_sub(1)
+    } else {
+        width
+    };
     let mut out = StyledLine::new();
     let mut col = 0;
     let mut used = 0;
@@ -284,7 +288,10 @@ pub fn cut(line: &[Segment], offset: usize, width: usize) -> StyledLine {
         }
     }
     if overflows && width > 0 {
-        out.extend(std::iter::repeat_n(Segment::new(Style::default(), " "), room - used));
+        out.extend(std::iter::repeat_n(
+            Segment::new(Style::default(), " "),
+            room - used,
+        ));
         out.push(Segment::new(theme::PUNCT, "›"));
     }
     out
@@ -355,14 +362,23 @@ mod tests {
 
     #[test]
     fn sanitize_handles_extended_colors_and_resets() {
-        let s = sanitize("\x1b[38;5;208;48;2;1;2;3mX\x1b[39;49;1mY\x1b[22;3;7;2mZ\x1b[23;24;27;4;95;105mW");
+        let s = sanitize(
+            "\x1b[38;5;208;48;2;1;2;3mX\x1b[39;49;1mY\x1b[22;3;7;2mZ\x1b[23;24;27;4;95;105mW",
+        );
         assert_eq!(s.text, "XYZW");
-        assert_eq!(s.ansi[0].style, Style::new().fg(Color::Indexed(208)).bg(Color::Rgb(1, 2, 3)));
+        assert_eq!(
+            s.ansi[0].style,
+            Style::new().fg(Color::Indexed(208)).bg(Color::Rgb(1, 2, 3))
+        );
         assert_eq!(s.ansi[1].style, Style::new().bold());
         assert_eq!(s.ansi[2].style, Style::new().italic().reverse().dim());
         assert_eq!(
             s.ansi[3].style,
-            Style::new().dim().underline().fg(Color::BRIGHT_MAGENTA).bg(Color::BRIGHT_MAGENTA)
+            Style::new()
+                .dim()
+                .underline()
+                .fg(Color::BRIGHT_MAGENTA)
+                .bg(Color::BRIGHT_MAGENTA)
         );
         // Background basic colors and malformed extended colors.
         let s = sanitize("\x1b[44mA\x1b[38;9mB\x1b[38;2;1mC");
@@ -372,7 +388,8 @@ mod tests {
 
     #[test]
     fn sanitize_drops_other_escapes() {
-        let s = sanitize("a\x1b[2Kb\x1b]0;title\x07c\x1b]8;;http://x\x1b\\d\x1b(Be\x1b]unterminated");
+        let s =
+            sanitize("a\x1b[2Kb\x1b]0;title\x07c\x1b]8;;http://x\x1b\\d\x1b(Be\x1b]unterminated");
         assert_eq!(s.text, "abcde");
         assert!(s.ansi.is_empty());
         assert_eq!(sanitize("x\x1b").text, "x");
@@ -400,7 +417,10 @@ mod tests {
         assert_eq!(
             lines,
             vec![
-                vec![Segment::new(Style::new().bold(), "a"), Segment::new(red, "b")],
+                vec![
+                    Segment::new(Style::new().bold(), "a"),
+                    Segment::new(red, "b")
+                ],
                 vec![Segment::new(red.reverse(), "c"), Segment::new(rev, "d")],
             ]
         );
@@ -411,7 +431,10 @@ mod tests {
     fn widths() {
         assert_eq!(str_width("abc"), 3);
         assert_eq!(str_width("日本"), 4);
-        let line = vec![Segment::new(Style::new(), "ab"), Segment::new(Style::new(), "日")];
+        let line = vec![
+            Segment::new(Style::new(), "ab"),
+            Segment::new(Style::new(), "日"),
+        ];
         assert_eq!(line_width(&line), 4);
     }
 

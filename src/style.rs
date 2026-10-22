@@ -285,13 +285,13 @@ pub mod theme {
     pub const WARN: Style = Style::new().fg(Color::BRIGHT_YELLOW).bold();
     pub const INFO: Style = Style::new().fg(Color::BRIGHT_GREEN);
     pub const DEBUG: Style = Style::new().fg(Color::BLUE);
-    pub const TRACE: Style = Style::new().fg(Color::GRAY);
+    pub const TRACE: Style = Style::new().fg(Color::GRAY).italic();
     pub const ADDRESS: Style = Style::new().fg(Color::BRIGHT_CYAN);
     pub const URL: Style = Style::new().fg(Color::BLUE).underline();
-    pub const PATH: Style = Style::new().fg(Color::CYAN);
+    pub const PATH: Style = Style::new().fg(Color::Indexed(80));
     pub const FUNCTION: Style = Style::new().fg(Color::BRIGHT_YELLOW);
     pub const KEYWORD: Style = Style::new().fg(Color::MAGENTA).bold();
-    pub const LABEL: Style = Style::new().fg(Color::GRAY);
+    pub const LABEL: Style = Style::new().fg(Color::Indexed(109));
     pub const ID: Style = Style::new().fg(Color::Indexed(140));
     pub const VALUE: Style = Style::new().fg(Color::BRIGHT_WHITE);
     pub const DIM: Style = Style::new().dim();
@@ -317,6 +317,7 @@ pub mod theme {
         ("label", LABEL),
         ("id", ID),
         ("value", VALUE),
+        ("dim", DIM),
     ];
 
     /// Looks up a theme class by name.
@@ -330,8 +331,8 @@ pub mod theme {
     /// The style for a log level word such as `ERROR`, `warning` or `I`.
     pub fn level(word: &str) -> Option<Style> {
         match word.to_ascii_lowercase().as_str() {
-            "fatal" | "crit" | "critical" | "panic" | "emerg" | "emergency" | "alert"
-            | "error" | "err" | "severe" | "e" | "f" => Some(ERROR),
+            "fatal" | "crit" | "critical" | "panic" | "emerg" | "emergency" | "alert" | "error"
+            | "err" | "severe" | "e" | "f" => Some(ERROR),
             "warn" | "warning" | "w" => Some(WARN),
             "info" | "information" | "notice" | "i" => Some(INFO),
             "debug" | "dbg" | "d" | "fine" => Some(DEBUG),
@@ -390,8 +391,14 @@ mod tests {
         assert_eq!(Style::new().bg(Color::BRIGHT_RED).sgr(), "\x1b[101m");
         assert_eq!(Style::new().fg(Color::Indexed(208)).sgr(), "\x1b[38;5;208m");
         assert_eq!(Style::new().bg(Color::Indexed(208)).sgr(), "\x1b[48;5;208m");
-        assert_eq!(Style::new().fg(Color::Rgb(1, 2, 3)).sgr(), "\x1b[38;2;1;2;3m");
-        assert_eq!(Style::new().bg(Color::Rgb(1, 2, 3)).sgr(), "\x1b[48;2;1;2;3m");
+        assert_eq!(
+            Style::new().fg(Color::Rgb(1, 2, 3)).sgr(),
+            "\x1b[38;2;1;2;3m"
+        );
+        assert_eq!(
+            Style::new().bg(Color::Rgb(1, 2, 3)).sgr(),
+            "\x1b[48;2;1;2;3m"
+        );
         let all = Style::new().bold().dim().italic().underline().reverse();
         assert_eq!(all.sgr(), "\x1b[1;2;3;4;7m");
     }
@@ -410,7 +417,10 @@ mod tests {
         assert_eq!(patched.fg, Some(Color::RED));
         assert_eq!(patched.bg, Some(Color::BLUE));
         assert!(patched.bold && patched.reverse && !patched.dim);
-        assert_eq!(base.patch(Style::new().fg(Color::GREEN)).fg, Some(Color::GREEN));
+        assert_eq!(
+            base.patch(Style::new().fg(Color::GREEN)).fg,
+            Some(Color::GREEN)
+        );
     }
 
     #[test]
@@ -423,17 +433,30 @@ mod tests {
         );
         assert_eq!(
             Style::parse("fg:#000,bg:white+italic").unwrap(),
-            Style::new().fg(Color::Rgb(0, 0, 0)).bg(Color::WHITE).italic()
+            Style::new()
+                .fg(Color::Rgb(0, 0, 0))
+                .bg(Color::WHITE)
+                .italic()
         );
         assert_eq!(
             Style::parse("b i u dim reverse").unwrap(),
             Style::new().bold().italic().underline().dim().reverse()
         );
-        assert_eq!(Style::parse("faint inverse underlined").unwrap(), Style::new().dim().reverse().underline());
+        assert_eq!(
+            Style::parse("faint inverse underlined").unwrap(),
+            Style::new().dim().reverse().underline()
+        );
         assert_eq!(Style::parse("error").unwrap(), theme::ERROR);
-        assert_eq!(Style::parse("string underline").unwrap(), theme::STRING.underline());
+        assert_eq!(
+            Style::parse("string underline").unwrap(),
+            theme::STRING.underline()
+        );
         assert!(Style::parse("blurple").unwrap_err().contains("blurple"));
-        assert!(Style::parse("red on").unwrap_err().contains("missing background"));
+        assert!(
+            Style::parse("red on")
+                .unwrap_err()
+                .contains("missing background")
+        );
     }
 
     #[test]
