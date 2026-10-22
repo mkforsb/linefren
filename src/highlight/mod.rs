@@ -5,6 +5,7 @@ mod backtrace;
 mod json;
 mod log;
 mod logfmt;
+pub mod script;
 mod strings;
 mod syslog;
 
