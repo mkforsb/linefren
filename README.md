@@ -170,8 +170,12 @@ highlighter for messages. Try it with
 
 linefren never switches to the alternate screen. Each frame is drawn from the
 cursor's line downwards. The next frame moves the cursor back up over the
-previous one (`ESC[nA`), clears to the end of the screen (`ESC[J`) and draws
-again, wrapped in synchronized-update sequences to avoid flicker. Frames are
+previous one (`ESC[nA`) and walks down it, leaving unchanged rows alone and
+erasing and rewriting only the rows that differ, so a spinner tick rewrites
+just the header. Nothing is blanked first, so there's no flicker even on
+terminals that ignore the synchronized-update sequences each frame is wrapped
+in. After a resize, which may rewrap the screen, the frame is cleared
+(`ESC[J`) and drawn in full. Frames are
 capped below the terminal height, rows never exceed its width, and the header
 and footer bars are filled with "erase line" rather than padding spaces. When
 you quit, the last frame (minus the key hints) stays put. Keys are read from
